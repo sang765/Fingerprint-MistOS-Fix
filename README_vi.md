@@ -1,5 +1,7 @@
 # Fingerprint Home Fix (fog / MistOS)
 
+[English](README.md) | Tiếng Việt
+
 KernelSU-Next module cho Redmi 10C (codename `fog`) trên MistOS, sửa lỗi chạm nhầm cảm biến vân tay sau khi đã mở khóa làm điện thoại trở về màn hình chính như bấm nút Home.
 
 ## Nguyên nhân
