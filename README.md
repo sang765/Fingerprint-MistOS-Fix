@@ -22,10 +22,17 @@ The module provides dedicated keylayouts for the fingerprint sensor, mapping the
 
 **Fingerprint unlock is not affected**: fingerprint authentication goes through the biometric HAL/sensor, not through the `fp-keys` input device. Only the sensor's Home key emulation is disabled.
 
-The keylayouts are placed in two locations to work with any KernelSU-Next configuration:
+The module ships two mechanisms, both pointing at the same keylayouts:
 
-1. `system/usr/keylayout/*.kl` — mounted into `/system` by a metamodule (such as `meta-overlayfs`).
-2. `post-fs-data.sh` copies them to `/data/system/devices/keylayout/` — Android InputReader also reads user keylayouts from there, used when no metamodule mounts `/system`.
+1. `system/usr/keylayout/*.kl` — for setups where a metamodule actually mounts `/system`.
+2. `post-fs-data.sh` copies them to `/data/system/devices/keylayout/`, which Android InputReader also reads. **This is the path that makes it work on the tested device.**
+
+On the tested Redmi 10C / MistOS setup, `meta-overlayfs` had `mount: false`, so `/system/usr/keylayout/fp-keys.kl` was NOT created. That is expected and fine — the fix is applied entirely through `/data/system/devices/keylayout/fp-keys.kl`. Verified with:
+
+```sh
+dumpsys input | grep -A8 "1: fp-keys" | grep KeyLayoutFile
+# KeyLayoutFile: /data/system/devices/keylayout/fp-keys.kl
+```
 
 ## Requirements
 
@@ -37,8 +44,20 @@ The keylayouts are placed in two locations to work with any KernelSU-Next config
 
 1. Build or download the zip file from Releases.
 2. Open KernelSU-Next Manager → Modules → **+** button → select the zip file.
-3. Reboot.
+3. **Reboot** — KernelSU-Next stages the module in `/data/adb/modules_update` first; it is activated on the next boot.
 4. Unlock with the fingerprint sensor as usual, then touch the sensor while on the home screen — the phone no longer jumps back to Home.
+
+> **Important:** after flashing, the module contents are initially only in `modules_update`. A reboot is required before `post-fs-data.sh` runs and the keylayout is copied. If you do not reboot, the fingerprint still acts as Home.
+
+### Re-applying without reinstalling
+
+If the keylayout copies ever go missing, run the module's **action** from KernelSU Manager (Modules → module → Action), or from a shell:
+
+```sh
+sh /data/adb/modules/fog_fingerprint_navfix/action.sh
+```
+
+This re-copies the keylayouts to `/data/system/devices/keylayout/`. **Reboot afterwards so InputReader reloads them** — copying alone does not live-reload an already configured input device.
 
 ## Build
 
@@ -63,7 +82,11 @@ cat /data/system/devices/keylayout/fp-keys.kl
 dumpsys input | grep -A3 -B3 "fp-keys"
 ```
 
-In the `dumpsys input` output, the `fp-keys` device should show the `fp-keys.kl` keylayout (instead of `Generic.kl`).
+In the `dumpsys input` output, the `fp-keys` device should show `KeyLayoutFile: /data/system/devices/keylayout/fp-keys.kl` (instead of `/system/usr/keylayout/Generic.kl`). Note that `getevent` will still show `KEY_HOMEPAGE` events from the kernel — that is normal; Android now maps them to `UNKNOWN` and ignores them.
+
+## Conflicts
+
+Disable/uninstall any older module that also provides an `fp-keys` keylayout (for example a module named "Ignore fp-keys taps" / `fp_nokey`). Two keylayouts for the same input device conflict; keep only this module enabled.
 
 ## License
 

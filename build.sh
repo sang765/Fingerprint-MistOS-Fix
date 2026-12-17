@@ -9,6 +9,7 @@ rm -f "$OUT"
 zip -r "$OUT" \
     module.prop \
     customize.sh \
+    action.sh \
     post-fs-data.sh \
     uninstall.sh \
     system \
