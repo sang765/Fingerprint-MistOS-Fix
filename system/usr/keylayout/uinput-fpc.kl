@@ -1,0 +1,11 @@
+# Fingerprint Home Fix (fog / MistOS)
+# Same policy as fp-keys.kl, for FPC-based fog units.
+key 102 UNKNOWN
+key 103 UNKNOWN
+key 105 UNKNOWN
+key 106 UNKNOWN
+key 108 UNKNOWN
+key 139 UNKNOWN
+key 158 UNKNOWN
+key 172 UNKNOWN
+key 212 UNKNOWN

@@ -1,0 +1,23 @@
+# Fingerprint Home Fix (fog / MistOS)
+#
+# The Silead fingerprint driver registers an input device named "fp-keys"
+# (FP_INPUT_NAME in drivers/input/fingerprint/silead/silead_fp.c) and reports
+# KEY_HOMEPAGE (172) for click/double-click/long-press navigation events.
+#
+# MistOS does not ship /system/usr/keylayout/fp-keys.kl, so InputReader falls
+# back to Generic.kl, where "key 172 HOME" turns every accidental touch on the
+# sensor into a HOME key press (returning to the launcher after unlock).
+#
+# Mapping the sensor's keys to UNKNOWN makes InputReader deliver
+# AKEYCODE_UNKNOWN, which the framework ignores. Fingerprint authentication
+# itself goes through the biometric HAL (not through this input device), so
+# unlocking with the sensor keeps working.
+key 102 UNKNOWN   # KEY_HOME
+key 103 UNKNOWN   # KEY_UP
+key 105 UNKNOWN   # KEY_LEFT
+key 106 UNKNOWN   # KEY_RIGHT
+key 108 UNKNOWN   # KEY_DOWN
+key 139 UNKNOWN   # KEY_MENU
+key 158 UNKNOWN   # KEY_BACK
+key 172 UNKNOWN   # KEY_HOMEPAGE (reported by silead_fp.c for NAV_KEY_CLICK*)
+key 212 UNKNOWN   # KEY_CAMERA
